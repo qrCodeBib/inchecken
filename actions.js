@@ -44,7 +44,10 @@ window.BIB_ACTIONS = {
         return {
           id: id,
           filter: id.charAt(0) === "G" ? "0" : "1",
-          action: null
+          action: {
+            type: "url",
+            value: "https://bookaplace.be/check-in/17/" + encodeURIComponent(id)
+          }
         };
       })
     }
