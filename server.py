@@ -10,12 +10,32 @@ from urllib.parse import parse_qs, urlsplit
 
 
 ROOT = Path(__file__).resolve().parent
+HOST = os.environ.get("HOST", "127.0.0.1")
 PASSWORD_SALT = bytes.fromhex("b8f72956c7a911728af06e7e3a276f06")
 PASSWORD_HASH = bytes.fromhex(
     "f72688d2aac3ee0ef381cb8b83fc778182d553701edc1b9525f8134610089544"
 )
 PASSWORD_ITERATIONS = 600_000
-SESSION_KEY = secrets.token_bytes(32)
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME") or "admin"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+if ADMIN_PASSWORD:
+    PASSWORD_HASH = hashlib.pbkdf2_hmac(
+        "sha256", ADMIN_PASSWORD.encode("utf-8"), PASSWORD_SALT, PASSWORD_ITERATIONS
+    )
+elif HOST not in ("127.0.0.1", "localhost"):
+    raise RuntimeError("Set ADMIN_PASSWORD before exposing the app on a network.")
+
+SESSION_SECRET = os.environ.get("SESSION_SECRET")
+if SESSION_SECRET:
+    if len(SESSION_SECRET.encode("utf-8")) < 32:
+        raise RuntimeError("SESSION_SECRET must contain at least 32 bytes.")
+    SESSION_KEY = SESSION_SECRET.encode("utf-8")
+elif HOST in ("127.0.0.1", "localhost"):
+    SESSION_KEY = secrets.token_bytes(32)
+else:
+    raise RuntimeError("Set SESSION_SECRET before exposing the app on a network.")
+
+COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "").lower() in ("1", "true", "yes")
 SESSION_TTL = 8 * 60 * 60
 
 
@@ -80,7 +100,12 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/logout":
             self.send_response(303)
-            self.send_header("Set-Cookie", "bib_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict")
+            self.send_header(
+                "Set-Cookie",
+                "bib_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict{}".format(
+                    "; Secure" if COOKIE_SECURE else ""
+                ),
+            )
             self.send_header("Location", "/login")
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
@@ -114,7 +139,9 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             "sha256", password.encode("utf-8"), PASSWORD_SALT, PASSWORD_ITERATIONS
         )
 
-        if hmac.compare_digest(username.encode("utf-8"), b"admin") and hmac.compare_digest(
+        if hmac.compare_digest(
+            username.encode("utf-8"), ADMIN_USERNAME.encode("utf-8")
+        ) and hmac.compare_digest(
             submitted_hash, PASSWORD_HASH
         ):
             timestamp = str(int(time.time()))
@@ -122,8 +149,11 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self.send_response(303)
             self.send_header(
                 "Set-Cookie",
-                "bib_session={}:{}; Path=/; Max-Age={}; HttpOnly; SameSite=Strict".format(
-                    timestamp, token, SESSION_TTL
+                "bib_session={}:{}; Path=/; Max-Age={}; HttpOnly; SameSite=Strict{}".format(
+                    timestamp,
+                    token,
+                    SESSION_TTL,
+                    "; Secure" if COOKIE_SECURE else "",
                 ),
             )
             self.send_header("Location", "/")
@@ -135,6 +165,6 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    address = ("127.0.0.1", int(os.environ.get("PORT", "8765")))
+    address = (HOST, int(os.environ.get("PORT", "8765")))
     print("Library dashboard: http://localhost:{}".format(address[1]))
     ThreadingHTTPServer(address, DashboardHandler).serve_forever()

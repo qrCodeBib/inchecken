@@ -4,6 +4,10 @@ window.BIB_ACTIONS = {
       id: "hoboken",
       name: "Bib Hoboken",
       description: "Library actions for Hoboken",
+      filters: [
+        { id: "A", label: "A" },
+        { id: "B", label: "B" }
+      ],
       actions: [
         "1A01", "1A02", "1A03", "1A04", "1A05",
         "1A06", "1A07", "1A08", "1A09",
@@ -12,6 +16,7 @@ window.BIB_ACTIONS = {
       ].map(function (id) {
         return {
           id: id,
+          filter: id.charAt(1),
           action: {
             type: "url",
             value: "https://bookaplace.be/check-in/15/" + encodeURIComponent(id)
@@ -23,6 +28,10 @@ window.BIB_ACTIONS = {
       id: "bist",
       name: "Bib Bist",
       description: "Library actions for Wilrijk Bist",
+      filters: [
+        { id: "0", label: "Gelijkvloers (0)" },
+        { id: "1", label: "Verdiep (1)" }
+      ],
       actions: [
         "G01", "G02", "G03", "G04", "G05", "G06",
         "G07", "G08", "G09", "G10", "G11", "G12",
@@ -34,6 +43,7 @@ window.BIB_ACTIONS = {
       ].map(function (id) {
         return {
           id: id,
+          filter: id.charAt(0) === "G" ? "0" : "1",
           action: null
         };
       })

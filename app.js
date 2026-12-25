@@ -92,57 +92,99 @@
       return;
     }
 
+    var filters = Array.isArray(category.filters) ? category.filters : [];
+    var activeFilter = "all";
+    var filterButtons = [];
+    var filterBar;
+
+    if (filters.length > 0) {
+      filterBar = makeElement("div", "seat-filters");
+      filterBar.setAttribute("role", "group");
+      filterBar.setAttribute("aria-label", "Filter " + category.name + " seats");
+
+      var filterOptions = [{ id: "all", label: "All seats" }].concat(filters);
+      filterOptions.forEach(function (filter) {
+        var button = makeElement("button", "seat-filter", filter.label);
+        button.type = "button";
+        button.setAttribute("aria-pressed", filter.id === activeFilter ? "true" : "false");
+        button.addEventListener("click", function () {
+          activeFilter = filter.id;
+          filterButtons.forEach(function (filterButton, index) {
+            filterButton.setAttribute("aria-pressed", filterOptions[index].id === activeFilter ? "true" : "false");
+          });
+          renderActionGrid();
+        });
+        filterButtons.push(button);
+        filterBar.appendChild(button);
+      });
+
+      view.appendChild(filterBar);
+    }
+
     var grid = makeElement("div", "action-grid");
-    category.actions.forEach(function (item, index) {
-      var url = safeUrl(item.action);
-      var actionPending = !item.action;
-      var tile = makeElement(url ? "a" : "button", "action-card");
-      tile.style.setProperty("--card-index", index);
-
-      if (url) {
-        tile.href = url;
-        tile.target = "_blank";
-        tile.rel = "noopener noreferrer";
-        tile.addEventListener("click", function () {
-          tile.classList.add("is-opening");
-          announcement.textContent = "Opening " + item.id + ".";
-        });
-      } else {
-        tile.type = "button";
-        tile.classList.add("action-card-unavailable");
-        tile.setAttribute("aria-describedby", (actionPending ? "pending-" : "unsupported-") + item.id);
-        tile.addEventListener("click", function () {
-          announcement.textContent = actionPending
-            ? "The check-in link for " + item.id + " has not been configured yet."
-            : "The action for " + item.id + " is invalid or unsupported.";
-        });
-      }
-
-      var code = makeElement("span", "action-code", item.id);
-      var detail = makeElement("span", "action-card-bottom");
-      detail.append(
-        makeElement("span", "action-hint", url ? "TAP TO OPEN" : actionPending ? "LINK TO BE CONFIGURED" : "ACTION UNAVAILABLE"),
-        makeElement("span", "action-arrow", url ? "↗" : "!")
-      );
-      tile.append(code, detail);
-
-      if (!url) {
-        tile.disabled = true;
-        var explanation = makeElement(
-          "span",
-          "sr-only",
-          actionPending
-            ? "The check-in link for " + item.id + " has not been configured yet."
-            : "This QR action is invalid or unsupported."
-        );
-        explanation.id = (actionPending ? "pending-" : "unsupported-") + item.id;
-        tile.appendChild(explanation);
-      }
-
-      grid.appendChild(tile);
-    });
     view.appendChild(grid);
-    announcement.textContent = category.name + ", " + category.actions.length + " action available.";
+
+    function renderActionGrid() {
+      var visibleActions = category.actions.filter(function (item) {
+        return activeFilter === "all" || item.filter === activeFilter;
+      });
+
+      grid.replaceChildren();
+      setSection(category.name, "SELECTED LIBRARY", visibleActions.length);
+
+      visibleActions.forEach(function (item, index) {
+        var url = safeUrl(item.action);
+        var actionPending = !item.action;
+        var tile = makeElement(url ? "a" : "button", "action-card");
+        tile.style.setProperty("--card-index", index);
+
+        if (url) {
+          tile.href = url;
+          tile.target = "_blank";
+          tile.rel = "noopener noreferrer";
+          tile.addEventListener("click", function () {
+            tile.classList.add("is-opening");
+            announcement.textContent = "Opening " + item.id + ".";
+          });
+        } else {
+          tile.type = "button";
+          tile.classList.add("action-card-unavailable");
+          tile.setAttribute("aria-describedby", (actionPending ? "pending-" : "unsupported-") + item.id);
+          tile.addEventListener("click", function () {
+            announcement.textContent = actionPending
+              ? "The check-in link for " + item.id + " has not been configured yet."
+              : "The action for " + item.id + " is invalid or unsupported.";
+          });
+        }
+
+        var code = makeElement("span", "action-code", item.id);
+        var detail = makeElement("span", "action-card-bottom");
+        detail.append(
+          makeElement("span", "action-hint", url ? "TAP TO OPEN" : actionPending ? "LINK TO BE CONFIGURED" : "ACTION UNAVAILABLE"),
+          makeElement("span", "action-arrow", url ? "↗" : "!")
+        );
+        tile.append(code, detail);
+
+        if (!url) {
+          tile.disabled = true;
+          var explanation = makeElement(
+            "span",
+            "sr-only",
+            actionPending
+              ? "The check-in link for " + item.id + " has not been configured yet."
+              : "This QR action is invalid or unsupported."
+          );
+          explanation.id = (actionPending ? "pending-" : "unsupported-") + item.id;
+          tile.appendChild(explanation);
+        }
+
+        grid.appendChild(tile);
+      });
+
+      announcement.textContent = category.name + ", " + visibleActions.length + (visibleActions.length === 1 ? " action available." : " actions available.");
+    }
+
+    renderActionGrid();
   }
 
   if (!config || !Array.isArray(config.categories)) {

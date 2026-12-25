@@ -446,6 +446,37 @@ h1 span {
   font-size: 16px;
 }
 
+.seat-filters {
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seat-filter {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid #ed9dc4;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.seat-filter:hover,
+.seat-filter[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #000;
+}
+
+.seat-filter:active {
+  transform: scale(0.97);
+}
+
 .action-card {
   min-height: 148px;
   padding: 18px 20px;
