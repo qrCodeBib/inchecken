@@ -95,11 +95,14 @@
     var grid = makeElement("div", "action-grid");
     category.actions.forEach(function (item, index) {
       var url = safeUrl(item.action);
+      var actionPending = !item.action;
       var tile = makeElement(url ? "a" : "button", "action-card");
       tile.style.setProperty("--card-index", index);
 
       if (url) {
         tile.href = url;
+        tile.target = "_blank";
+        tile.rel = "noopener noreferrer";
         tile.addEventListener("click", function () {
           tile.classList.add("is-opening");
           announcement.textContent = "Opening " + item.id + ".";
@@ -107,24 +110,32 @@
       } else {
         tile.type = "button";
         tile.classList.add("action-card-unavailable");
-        tile.setAttribute("aria-describedby", "unsupported-" + item.id);
+        tile.setAttribute("aria-describedby", (actionPending ? "pending-" : "unsupported-") + item.id);
         tile.addEventListener("click", function () {
-          announcement.textContent = "The action for " + item.id + " is invalid or unsupported.";
+          announcement.textContent = actionPending
+            ? "The check-in link for " + item.id + " has not been configured yet."
+            : "The action for " + item.id + " is invalid or unsupported.";
         });
       }
 
       var code = makeElement("span", "action-code", item.id);
       var detail = makeElement("span", "action-card-bottom");
       detail.append(
-        makeElement("span", "action-hint", url ? "TAP TO OPEN" : "ACTION UNAVAILABLE"),
+        makeElement("span", "action-hint", url ? "TAP TO OPEN" : actionPending ? "LINK TO BE CONFIGURED" : "ACTION UNAVAILABLE"),
         makeElement("span", "action-arrow", url ? "↗" : "!")
       );
       tile.append(code, detail);
 
       if (!url) {
         tile.disabled = true;
-        var explanation = makeElement("span", "sr-only", "This QR action is invalid or unsupported.");
-        explanation.id = "unsupported-" + item.id;
+        var explanation = makeElement(
+          "span",
+          "sr-only",
+          actionPending
+            ? "The check-in link for " + item.id + " has not been configured yet."
+            : "This QR action is invalid or unsupported."
+        );
+        explanation.id = (actionPending ? "pending-" : "unsupported-") + item.id;
         tile.appendChild(explanation);
       }
 
