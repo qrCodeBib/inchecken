@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <title>Sign in · BIB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="login.js" defer></script>
+  </head>
+  <body>
+    <div class="page login-page">
+      <header class="topbar">
+        <a class="brand" href="/login" aria-label="BIB sign in">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span class="brand-name">BIB<span class="brand-dot">.</span></span>
+        </a>
+        <span class="topbar-note"><span class="status-dot"></span> MEMBER ACCESS</span>
+      </header>
+
+      <main class="login-main">
+        <section class="login-card" aria-labelledby="login-title">
+          <p class="eyebrow"><span class="eyebrow-line"></span> WELCOME BACK</p>
+          <h1 id="login-title">Your library,<br><span>just for you.</span></h1>
+          <p class="login-copy">Sign in to open your library actions.</p>
+
+          <form class="login-form" action="/login" method="post">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+            <p class="login-error" id="login-error" role="alert" hidden>That username or password doesn't look right. Try again.</p>
+            <button class="login-submit" type="submit">
+              <span>Sign in</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <p class="login-footnote"><span class="lock-mark" aria-hidden="true">⌑</span> Private library access</p>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span class="footer-mark" aria-hidden="true">✳</span>
+        <span>Made for easier library visits</span>
+        <span class="footer-version">NO SCANNER NEEDED</span>
+      </footer>
+    </div>
+  </body>
+</html>
