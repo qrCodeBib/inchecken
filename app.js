@@ -15,11 +15,11 @@
     return element;
   }
 
-  function setSection(heading, label, amount) {
+  function setSection(heading, label, amount, singularUnit, pluralUnit) {
     title.textContent = heading;
     kicker.textContent = label;
     count.textContent = String(amount).padStart(2, "0");
-    count.setAttribute("aria-label", amount + (amount === 1 ? " item" : " items"));
+    count.setAttribute("aria-label", amount + " " + (amount === 1 ? singularUnit : pluralUnit));
   }
 
   function safeUrl(action) {
@@ -37,7 +37,7 @@
 
   function renderCategories() {
     view.replaceChildren();
-    setSection("Choose a library", "LIBRARY LOCATIONS", config.categories.length);
+    setSection("Kies een bibliotheek", "BIBLIOTHEEKLOCATIES", config.categories.length, "bibliotheek", "bibliotheken");
 
     var grid = makeElement("div", "category-grid");
     config.categories.forEach(function (category, index) {
@@ -72,11 +72,11 @@
 
   function renderActions(category) {
     view.replaceChildren();
-    setSection(category.name, "SELECTED LIBRARY", category.actions.length);
+    setSection(category.name, "GESELECTEERDE BIBLIOTHEEK", category.actions.length, "actie", "acties");
 
     var back = makeElement("button", "back-button");
     back.type = "button";
-    back.append(makeElement("span", "back-arrow", "←"), document.createTextNode(" All libraries"));
+    back.append(makeElement("span", "back-arrow", "←"), document.createTextNode(" Alle bibliotheken"));
     back.addEventListener("click", renderCategories);
     view.appendChild(back);
 
@@ -84,11 +84,11 @@
       var empty = makeElement("div", "empty-state");
       empty.append(
         makeElement("span", "empty-mark", "✳"),
-        makeElement("h3", "", "More actions on the way"),
-        makeElement("p", "", "There aren't any tap-to-open codes for this library just yet.")
+        makeElement("h3", "", "Binnenkort meer acties"),
+        makeElement("p", "", "Er zijn nog geen tik-om-te-openen codes voor deze bibliotheek.")
       );
       view.appendChild(empty);
-      announcement.textContent = category.name + " has no actions yet.";
+      announcement.textContent = category.name + " heeft nog geen acties.";
       return;
     }
 
@@ -100,9 +100,9 @@
     if (filters.length > 0) {
       filterBar = makeElement("div", "seat-filters");
       filterBar.setAttribute("role", "group");
-      filterBar.setAttribute("aria-label", "Filter " + category.name + " seats");
+      filterBar.setAttribute("aria-label", "Filter plaatsen van " + category.name);
 
-      var filterOptions = [{ id: "all", label: "All seats" }].concat(filters);
+      var filterOptions = [{ id: "all", label: "Alle plaatsen" }].concat(filters);
       filterOptions.forEach(function (filter) {
         var button = makeElement("button", "seat-filter", filter.label);
         button.type = "button";
@@ -130,7 +130,7 @@
       });
 
       grid.replaceChildren();
-      setSection(category.name, "SELECTED LIBRARY", visibleActions.length);
+      setSection(category.name, "GESELECTEERDE BIBLIOTHEEK", visibleActions.length, "actie", "acties");
 
       visibleActions.forEach(function (item, index) {
         var url = safeUrl(item.action);
@@ -144,7 +144,7 @@
           tile.rel = "noopener noreferrer";
           tile.addEventListener("click", function () {
             tile.classList.add("is-opening");
-            announcement.textContent = "Opening " + item.id + ".";
+            announcement.textContent = item.id + " wordt geopend.";
           });
         } else {
           tile.type = "button";
@@ -152,15 +152,15 @@
           tile.setAttribute("aria-describedby", (actionPending ? "pending-" : "unsupported-") + item.id);
           tile.addEventListener("click", function () {
             announcement.textContent = actionPending
-              ? "The check-in link for " + item.id + " has not been configured yet."
-              : "The action for " + item.id + " is invalid or unsupported.";
+              ? "De check-inlink voor " + item.id + " is nog niet ingesteld."
+              : "De actie voor " + item.id + " is ongeldig of wordt niet ondersteund.";
           });
         }
 
         var code = makeElement("span", "action-code", item.id);
         var detail = makeElement("span", "action-card-bottom");
         detail.append(
-          makeElement("span", "action-hint", url ? "TAP TO OPEN" : actionPending ? "LINK TO BE CONFIGURED" : "ACTION UNAVAILABLE"),
+          makeElement("span", "action-hint", url ? "TIK OM TE OPENEN" : actionPending ? "LINK MOET NOG WORDEN INGESTELD" : "ACTIE NIET BESCHIKBAAR"),
           makeElement("span", "action-arrow", url ? "↗" : "!")
         );
         tile.append(code, detail);
@@ -171,8 +171,8 @@
             "span",
             "sr-only",
             actionPending
-              ? "The check-in link for " + item.id + " has not been configured yet."
-              : "This QR action is invalid or unsupported."
+              ? "De check-inlink voor " + item.id + " is nog niet ingesteld."
+              : "Deze QR-actie is ongeldig of wordt niet ondersteund."
           );
           explanation.id = (actionPending ? "pending-" : "unsupported-") + item.id;
           tile.appendChild(explanation);
@@ -181,16 +181,16 @@
         grid.appendChild(tile);
       });
 
-      announcement.textContent = category.name + ", " + visibleActions.length + (visibleActions.length === 1 ? " action available." : " actions available.");
+      announcement.textContent = category.name + ", " + visibleActions.length + (visibleActions.length === 1 ? " actie beschikbaar." : " acties beschikbaar.");
     }
 
     renderActionGrid();
   }
 
   if (!config || !Array.isArray(config.categories)) {
-    setSection("Unable to load actions", "PLEASE TRY AGAIN", 0);
-    view.appendChild(makeElement("p", "load-error", "The action list could not be loaded."));
-    announcement.textContent = "The action list could not be loaded.";
+    setSection("Acties konden niet worden geladen", "PROBEER HET OPNIEUW", 0, "actie", "acties");
+    view.appendChild(makeElement("p", "load-error", "De actielijst kon niet worden geladen."));
+    announcement.textContent = "De actielijst kon niet worden geladen.";
     return;
   }
 

@@ -3,7 +3,7 @@ window.BIB_ACTIONS = {
     {
       id: "hoboken",
       name: "Bib Hoboken",
-      description: "Library actions for Hoboken",
+      description: "Bibliotheekacties voor Hoboken",
       filters: [
         { id: "A", label: "A" },
         { id: "B", label: "B" },
@@ -29,7 +29,7 @@ window.BIB_ACTIONS = {
     {
       id: "bist",
       name: "Bib Bist",
-      description: "Library actions for Wilrijk Bist",
+      description: "Bibliotheekacties voor Wilrijk Bist",
       filters: [
         { id: "0", label: "Gelijkvloers (0)" },
         { id: "1", label: "Verdiep (1)" }
