@@ -32,6 +32,38 @@
     }
   }
 
+  function getBasePath() {
+    var path = window.location.pathname;
+    var locationRoute = path.match(/^(.*\/)(?:hoboken|bist)\/?$/);
+
+    if (locationRoute) {
+      return locationRoute[1];
+    }
+    if (path.slice(-10) === "index.html") {
+      return path.slice(0, -10);
+    }
+    return path.charAt(path.length - 1) === "/" ? path : path + "/";
+  }
+
+  var basePath = getBasePath();
+
+  function getCurrentCategory() {
+    var pathParts = window.location.pathname.split("/").filter(Boolean);
+    var locationId = new URLSearchParams(window.location.search).get("loc") || pathParts[pathParts.length - 1];
+    return config.categories.find(function (category) {
+      return category.id === locationId;
+    });
+  }
+
+  function renderCurrentPage() {
+    var category = getCurrentCategory();
+    if (category) {
+      renderActions(category);
+    } else {
+      renderCategories();
+    }
+  }
+
   function renderCategories() {
     view.replaceChildren();
     setSection("Kies een bibliotheek", "BIBLIOTHEEKLOCATIES", config.categories.length, "bibliotheek", "bibliotheken");
@@ -59,6 +91,7 @@
 
       button.append(top, bottom);
       button.addEventListener("click", function () {
+        window.history.pushState({ library: category.id }, "", basePath + category.id);
         renderActions(category);
       });
       grid.appendChild(button);
@@ -74,7 +107,9 @@
     var back = makeElement("button", "back-button");
     back.type = "button";
     back.append(makeElement("span", "back-arrow", "←"), document.createTextNode(" Alle bibliotheken"));
-    back.addEventListener("click", renderCategories);
+    back.addEventListener("click", function () {
+      window.history.back();
+    });
     view.appendChild(back);
 
     if (category.actions.length === 0) {
@@ -191,5 +226,11 @@
     return;
   }
 
-  renderCategories();
+  var initialCategory = getCurrentCategory();
+  window.history.replaceState({ page: "locations" }, "", basePath);
+  if (initialCategory) {
+    window.history.pushState({ library: initialCategory.id }, "", basePath + initialCategory.id);
+  }
+  window.addEventListener("popstate", renderCurrentPage);
+  renderCurrentPage();
 }());

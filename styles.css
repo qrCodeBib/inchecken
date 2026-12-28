@@ -478,8 +478,12 @@ h1 span {
   }
 
   .category-card {
+    display: flex;
+    width: 100%;
     min-height: 166px;
     padding: 18px;
+    opacity: 1;
+    animation: none;
   }
 
   .action-card {

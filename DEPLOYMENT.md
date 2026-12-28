@@ -11,6 +11,8 @@ This project is intentionally public. GitHub Pages serves static files and canno
 
 The local preview command `python server.py` serves the same public content at `http://localhost:8765`; it does not add authentication.
 
+The location pages are available at `/inchecken/hoboken` and `/inchecken/bist` on the published site. Choosing a location also updates the browser history, so the browser Back button returns to the location list.
+
 ## Keep the public project safe
 
 - Do not commit passwords, tokens, private booking data, or other secrets. Anything in this public repository or site must be treated as public.
