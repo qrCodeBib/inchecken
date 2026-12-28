@@ -6,17 +6,19 @@ window.BIB_ACTIONS = {
       description: "Library actions for Hoboken",
       filters: [
         { id: "A", label: "A" },
-        { id: "B", label: "B" }
+        { id: "B", label: "B" },
+        { id: "C", label: "C" }
       ],
       actions: [
         "1A01", "1A02", "1A03", "1A04", "1A05",
         "1A06", "1A07", "1A08", "1A09",
         "1B10", "1B11", "1B12", "1B13", "1B14", "1B15",
-        "1B16", "1B17", "1B18", "1B19", "1B20"
+        "1B16", "1B17", "1B18", "1B19", "1B20",
+        "C1", "C2"
       ].map(function (id) {
         return {
           id: id,
-          filter: id.charAt(1),
+          filter: id.charAt(0) === "C" ? "C" : id.charAt(1),
           action: {
             type: "url",
             value: "https://bookaplace.be/check-in/15/" + encodeURIComponent(id)
