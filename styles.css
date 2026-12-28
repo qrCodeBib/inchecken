@@ -185,18 +185,6 @@ h1 span {
   letter-spacing: -0.04em;
 }
 
-.section-count {
-  width: 39px;
-  height: 39px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #e4e9dc;
-  border-radius: 50%;
-  color: #75816f;
-  font-size: 11px;
-  font-weight: 700;
-}
-
 .category-grid,
 .action-grid {
   display: grid;
@@ -431,9 +419,7 @@ h1 span {
 
 .footer {
   min-height: 69px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
+  display: none;
   border-top: 1px solid var(--line);
   color: #899087;
   font-size: 11px;

@@ -5,7 +5,6 @@
   var view = document.getElementById("view");
   var title = document.getElementById("section-title");
   var kicker = document.getElementById("section-kicker");
-  var count = document.getElementById("section-count");
   var announcement = document.getElementById("announcement");
 
   function makeElement(tag, className, text) {
@@ -18,8 +17,6 @@
   function setSection(heading, label, amount, singularUnit, pluralUnit) {
     title.textContent = heading;
     kicker.textContent = label;
-    count.textContent = String(amount).padStart(2, "0");
-    count.setAttribute("aria-label", amount + " " + (amount === 1 ? singularUnit : pluralUnit));
   }
 
   function safeUrl(action) {
